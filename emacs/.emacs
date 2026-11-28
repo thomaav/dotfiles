@@ -1,3 +1,5 @@
+;; -*- lexical-binding: nil; -*-
+
 (define-coding-system-alias 'utf8 'utf-8)
 
 ;; Local for Linux only.
@@ -174,6 +176,7 @@
   :config
   (setq lsp-signature-mode t
 	lsp-log-io nil
+	lsp-enable-snippet nil
 	lsp-idle-delay 0.500
 	lsp-completion-provider :capf
 	lsp-auto-guess-root t
@@ -214,13 +217,6 @@
   :config
   (setq ccls-executable "ccls")
   (setq ccls-extra-init-params '(:index (:comments 0))))
-
-;; General LSP stuff.
-(defun my-lsp-ui-mode-hook ()
-  :config
-  (lsp-ui-peek-enable t)
-  (lsp-ui-mode))
-(add-hook 'lsp-mode-hook 'my-lsp-ui-mode-hook)
 
 ;; Pretty child frames.
 (use-package posframe)
@@ -326,10 +322,11 @@
 (setq-default fill-column 120)
 
 ;; Indentation for C/C++/GLSL.
-(defvaralias 'c-basic-offset 'tab-width)
 (defun c-mode-indentation ()
-  (setq-default tab-width 4)
-  (setq-default indent-tabs-mode 1))
+  (setq-local tab-width 4
+              indent-tabs-mode t)
+  (when (derived-mode-p 'c-mode 'c++-mode)
+    (setq-local c-basic-offset tab-width)))
 (add-hook 'c-mode-hook 'c-mode-indentation)
 (add-hook 'c++-mode-hook 'c-mode-indentation)
 (add-hook 'glsl-mode-hook 'c-mode-indentation)
